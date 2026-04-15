@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Amplitude Experiment — 실험 결과 판단 가이드</title>
+  <style>
+    :root {
+      --blue-dark:   #1a3a5c;
+      --blue-mid:    #2563eb;
+      --blue-light:  #dbeafe;
+      --green:       #16a34a;
+      --green-light: #dcfce7;
+      --red:         #dc2626;
+      --red-light:   #fee2e2;
+      --yellow:      #d97706;
+      --yellow-light:#fef3c7;
+      --gray-dark:   #1e293b;
+      --gray-mid:    #64748b;
+      --gray-light:  #f1f5f9;
+      --white:       #ffffff;
+      --radius:      12px;
+      --shadow:      0 4px 24px rgba(0,0,0,.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans KR', sans-serif;
+      background: #f8fafc;
+      color: var(--gray-dark);
+      line-height: 1.7;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: linear-gradient(135deg, var(--blue-dark) 0%, #2d5fa6 100%);
+      color: white;
+      padding: 56px 24px 48px;
+      text-align: center;
+    }
+    header .badge {
+      display: inline-block;
+      background: rgba(255,255,255,.18);
+      border: 1px solid rgba(255,255,255,.35);
+      border-radius: 999px;
+      padding: 4px 16px;
+      font-size: 13px;
+      letter-spacing: .04em;
+      margin-bottom: 20px;
+    }
+    header h1 {
+      font-size: clamp(24px, 4vw, 40px);
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 14px;
+    }
+    header p {
+      font-size: 17px;
+      opacity: .85;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    /* ── LAYOUT ── */
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 48px 24px 80px;
+      display: flex;
+      flex-direction: column;
+      gap: 36px;
+    }
+
+    /* ── CARD ── */
+    .card {
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 22px 28px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .card-header .icon {
+      width: 38px; height: 38px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .card-header h2 {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--gray-dark);
+    }
+    .card-body { padding: 24px 28px; }
+
+    /* ── STEP LIST ── */
+    .step-list { display: flex; flex-direction: column; gap: 18px; }
+    .step {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+    }
+    .step-num {
+      width: 32px; height: 32px;
+      background: var(--blue-mid);
+      color: white;
+      border-radius: 50%;
+      font-weight: 700;
+      font-size: 14px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .step-content h3 { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+    .step-content p  { font-size: 14px; color: var(--gray-mid); }
+
+    /* ── INFO GRID ── */
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+    }
+    .info-box {
+      border-radius: 10px;
+      padding: 18px;
+      border: 1px solid transparent;
+    }
+    .info-box .label { font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; margin-bottom: 6px; }
+    .info-box .value { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+    .info-box .desc  { font-size: 13px; }
+
+    .box-blue   { background: var(--blue-light);   border-color: #bfdbfe; }
+    .box-green  { background: var(--green-light);  border-color: #bbf7d0; }
+    .box-red    { background: var(--red-light);    border-color: #fecaca; }
+    .box-yellow { background: var(--yellow-light); border-color: #fde68a; }
+
+    .box-blue   .label { color: #1e40af; }
+    .box-green  .label { color: #15803d; }
+    .box-red    .label { color: #b91c1c; }
+    .box-yellow .label { color: #92400e; }
+
+    /* ── TABLE ── */
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    thead tr { background: var(--gray-light); }
+    th { padding: 12px 14px; text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--gray-mid); font-weight: 700; }
+    td { padding: 13px 14px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--gray-light); }
+
+    .tag {
+      display: inline-block;
+      border-radius: 6px;
+      padding: 2px 10px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .tag-green  { background: var(--green-light);  color: var(--green); }
+    .tag-red    { background: var(--red-light);    color: var(--red); }
+    .tag-yellow { background: var(--yellow-light); color: var(--yellow); }
+    .tag-blue   { background: var(--blue-light);   color: var(--blue-mid); }
+    .tag-gray   { background: var(--gray-light);   color: var(--gray-mid); }
+
+    /* ── CI VISUAL ── */
+    .ci-section { display: flex; flex-direction: column; gap: 14px; }
+    .ci-row { display: flex; align-items: center; gap: 14px; }
+    .ci-label { width: 170px; font-size: 13px; font-weight: 600; flex-shrink: 0; }
+    .ci-bar-wrap {
+      flex: 1;
+      height: 28px;
+      background: #f1f5f9;
+      border-radius: 999px;
+      position: relative;
+      overflow: visible;
+    }
+    .ci-zero {
+      position: absolute;
+      left: 50%;
+      top: -6px; bottom: -6px;
+      width: 2px;
+      background: #94a3b8;
+      border-radius: 2px;
+    }
+    .ci-bar {
+      position: absolute;
+      top: 6px; height: 16px;
+      border-radius: 999px;
+    }
+    .ci-dot {
+      position: absolute;
+      top: 5px;
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      background: white;
+      border: 3px solid;
+      transform: translateX(-50%);
+    }
+    .ci-desc { font-size: 13px; color: var(--gray-mid); width: 120px; flex-shrink: 0; }
+
+    /* ── CALLOUT ── */
+    .callout {
+      display: flex;
+      gap: 12px;
+      padding: 16px 20px;
+      border-radius: 10px;
+      border-left: 4px solid;
+      font-size: 14px;
+    }
+    .callout-blue   { background: var(--blue-light);   border-color: var(--blue-mid); color: #1e3a8a; }
+    .callout-yellow { background: var(--yellow-light); border-color: var(--yellow);   color: #78350f; }
+    .callout-green  { background: var(--green-light);  border-color: var(--green);    color: #14532d; }
+    .callout-icon { font-size: 18px; flex-shrink: 0; }
+
+    /* ── CHECKLIST ── */
+    .checklist { display: flex; flex-direction: column; gap: 10px; }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      background: var(--white);
+    }
+    .check-item .ci-icon {
+      font-size: 18px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .check-item .ci-text h4 { font-size: 14px; font-weight: 700; margin-bottom: 2px; }
+    .check-item .ci-text p  { font-size: 13px; color: var(--gray-mid); }
+    .check-item.must { border-color: #bfdbfe; background: #f0f7ff; }
+
+    /* ── SOURCES ── */
+    .sources { display: flex; flex-direction: column; gap: 10px; }
+    .source-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px;
+      border-radius: 10px;
+      background: var(--gray-light);
+      border: 1px solid #e2e8f0;
+      text-decoration: none;
+      color: var(--gray-dark);
+      font-size: 14px;
+      transition: background .15s;
+    }
+    .source-link:hover { background: #e2e8f0; }
+    .source-link .s-icon { font-size: 20px; flex-shrink: 0; }
+    .source-link .s-title { font-weight: 600; }
+    .source-link .s-url   { font-size: 12px; color: var(--gray-mid); word-break: break-all; }
+
+    /* ── DIVIDER ── */
+    .divider { height: 1px; background: #e2e8f0; margin: 8px 0; }
+
+    p { margin-bottom: 4px; }
+    ul { padding-left: 20px; }
+    ul li { margin-bottom: 4px; font-size: 14px; color: var(--gray-mid); }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      padding: 32px 24px;
+      font-size: 13px;
+      color: var(--gray-mid);
+      border-top: 1px solid #e2e8f0;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ────────────────────────────── HEADER ────────────────────────────── -->
+<header>
+  <div class="badge">Amplitude Feature Experiment</div>
+  <h1>실험군이 유의하고 효과적이었는지<br>판단하는 방법</h1>
+  <p>Amplitude Experiment 리포트에서 통계적 유의성과 효과 크기를 읽는 완전 가이드</p>
+</header>
+
+<!-- ────────────────────────────── MAIN ────────────────────────────── -->
+<main>
+
+  <!-- 1. 개요 -->
+  <div class="card">
+    <div class="card-header">
+      <div class="icon" style="background:#dbeafe;">🎯</div>
+      <h2>실험 결과를 판단하는 핵심 질문 2가지</h2>
+    </div>
+    <div class="card-body">
+      <div class="info-grid">
+        <div class="info-box box-blue">
+          <div class="label">질문 1 — 유의성</div>
+          <div class="value">이 결과는 우연히 생긴 것인가?</div>
+          <div class="desc">→ 통계적 유의성(Statistical Significance)으로 판단</div>
+        </div>
+        <div class="info-box box-green">
+          <div class="label">질문 2 — 효과 크기</div>
+          <div class="value">효과가 목표한 수준에 도달했는가?</div>
+          <div class="desc">→ Primary Metric의 Absolute Performance가 MDE 수준을 달성했는지 확인</div>
+        </div>
+      </div>
+      <div style="height:16px"></div>
+      <div class="callout callout-blue">
+        <span class="callout-icon">💡</span>
+        <span><strong>두 조건을 모두 충족해야</strong> 실험군이 "유의하고 효과적"이라고 결론 내릴 수 있습니다. 유의하더라도 Primary Metric의 Absolute Performance가 MDE에 미치지 못하면 실험을 통한 개선 목적을 달성했다고 보기 어렵고, Absolute Performance가 MDE 이상이더라도 유의하지 않으면 우연의 결과일 수 있습니다.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. 최소 데이터 요건 -->
+  <div class="card">
+    <div class="card-header">
+      <div class="icon" style="background:#fef3c7;">📊</div>
+      <h2>STEP 1 — 분석 가능 여부 확인 (최소 데이터 요건)</h2>
+    </div>
+    <div class="card-body">
+      <p style="font-size:14px;color:var(--gray-mid);margin-bottom:16px">
+        P-value와 신뢰구간이 생성되려면 각 실험군(variant)이 아래 조건을 충족해야 합니다.
+        요건 미충족 시 결과를 신뢰할 수 없으므로 실험을 더 진행해야 합니다.
+      </p>
+      <div class="info-grid">
+        <div class="info-box box-yellow">
+          <div class="label">Binary 지표 (전환율 등)</div>
+          <div class="value">노출 유저 ≥ 100명</div>
+          <div class="desc">AND 전환 이벤트 ≥ 25건 (두 조건 모두 충족)</div>
+        </div>
+        <div class="info-box box-blue">
+          <div class="label">Non-binary 지표 (평균, 합계 등)</div>
+          <div class="value">노출 유저 ≥ 100명</div>
+          <div class="desc">전환 건수 요건 없음</div>
+        </div>
+      </div>
+      <div style="height:14px"></div>
+      <div class="callout callout-yellow">
+        <span class="callout-icon">⚠️</span>
+        <span>Analysis View의 <strong>Cumulative Exposure</strong> 그래프로 각 variant의 누적 노출 수를 확인하세요.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. 통계적 유의성 -->
+  <div class="card">
+    <div class="card-header">
+      <div class="icon" style="background:#dcfce7;">✅</div>
+      <h2>STEP 2 — 통계적 유의성 확인</h2>
+    </div>
+    <div class="card-body">
+      <div class="step-list">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <h3>Significance Badge (Summary 카드) 확인</h3>
+            <p>실험 Summary 카드에 표시되는 배지가 핵심 결론을 한눈에 알려줍니다. 아래 표를 참고하세요.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <h3>Significance 수치 확인 (Analysis 카드)</h3>
+            <p>Significance가 Confidence Level(예. 95%) 이상이면 통계적으로 유의합니다.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <h3>신뢰구간(Confidence Interval)이 0을 포함하는지 확인</h3>
+            <p>신뢰구간이 0을 포함하지 않으면 통제군과 처치군 사이에 유의미한 차이가 있다는 추가 증거입니다.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider" style="margin:20px 0"></div>
+
+      <h3 style="font-size:15px;font-weight:700;margin-bottom:14px">Significance Badge 해석표</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>배지 (Badge)</th>
+            <th>의미</th>
+            <th>판단</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="tag tag-green">Significant</span></td>
+            <td>결과가 우연이 아닐 가능성이 높음 (P-value ≤ 설정 임계값)</td>
+            <td><strong>유의함</strong> — 효과 크기 추가 검토</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-gray">Not Significant</span></td>
+            <td>결과가 우연일 수 있음</td>
+            <td><strong>유의하지 않음</strong> — 실험 연장 고려</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-yellow">Inconclusive</span></td>
+            <td>"The test was inconclusive for the primary metric" — 데이터 불충분 또는 혼재 신호</td>
+            <td><strong>결론 내리기 어려움</strong></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div style="height:16px"></div>
+      <div class="callout callout-yellow">
+        <span class="callout-icon">⚠️</span>
+        <span>기본 신뢰 수준(95%)을 낮추면 유의 판정 가능성이 높아지지만 <strong>false positive(위양성) 위험도 증가</strong>합니다. 신뢰 수준 변경은 신중히 결정하세요.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Confidence Interval -->
+  <div class="card">
+    <div class="card-header">
+      <div class="icon" style="background:#dbeafe;">📏</div>
+      <h2>STEP 3 — 신뢰구간(Confidence Interval) 읽기</h2>
+    </div>
+    <div class="card-body">
+      <p style="font-size:14px;color:var(--gray-mid);margin-bottom:20px">
+        95% 신뢰구간이란: "이 실험을 100번 반복하면 100번 중 최소 95번은 진짜 효과 크기가 이 범위 안에 들어온다"는 의미입니다.
+      </p>
+
+      <div class="ci-section">
+        <!-- Row 1 -->
+        <div class="ci-row">
+          <div class="ci-label"><span class="tag tag-green">CI > 0 (전체 양수)</span></div>
+          <div class="ci-bar-wrap">
+            <div class="ci-zero"></div>
+            <div class="ci-bar" style="left:52%;right:15%;background:#bbf7d0;"></div>
+            <div class="ci-dot" style="left:52%;border-color:#16a34a;"></div>
+            <div class="ci-dot" style="left:85%;border-color:#16a34a;"></div>
+          </div>
+          <div class="ci-desc" style="color:var(--green);font-weight:600;">실험군 효과적<br>↑ 긍정적 영향</div>
+        </div>
+        <!-- Row 2 -->
+        <div class="ci-row">
+          <div class="ci-label"><span class="tag tag-red">CI < 0 (전체 음수)</span></div>
+          <div class="ci-bar-wrap">
+            <div class="ci-zero"></div>
+            <div class="ci-bar" style="left:15%;right:50%;background:#fecaca;"></div>
+            <div class="ci-dot" style="left:15%;border-color:#dc2626;"></div>
+            <div class="ci-dot" style="left:50%;border-color:#dc2626;"></div>
+          </div>
+          <div class="ci-desc" style="color:var(--red);font-weight:600;">실험군 역효과<br>↓ 부정적 영향</div>
+        </div>
+        <!-- Row 3 -->
+        <div class="ci-row">
+          <div class="ci-label"><span class="tag tag-yellow">CI 0 포함</span></div>
+          <div class="ci-bar-wrap">
+            <div class="ci-zero"></div>
+            <div class="ci-bar" style="left:35%;right:30%;background:#fde68a;"></div>
+            <div class="ci-dot" style="left:35%;border-color:#d97706;"></div>
+            <div class="ci-dot" style="left:70%;border-color:#d97706;"></div>
+          </div>
+          <div class="ci-desc" style="color:var(--yellow);font-weight:600;">차이 불충분<br>— 결론 유보</div>
+        </div>
+      </div>
+
+      <div style="height:16px"></div>
+      <div class="callout callout-blue">
+        <span class="callout-icon">💡</span>
+        <span>CI가 좁을수록 추정이 정밀합니다. CI가 넓다면 샘플 수 부족이므로 실험을 더 진행해야 합니다.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. Above/Below Goal -->
+  <div class="card">
+    <div class="card-header">
+      <div class="icon" style="background:#dcfce7;">🎯</div>
+      <h2>STEP 4 — 효과 크기 확인: Absolute Performance vs MDE</h2>
+    </div>
+    <div class="card-body">
+      <p style="font-size:14px;color:var(--gray-mid);margin-bottom:16px">
+        Primary Metric의 <strong>Absolute Performance</strong>가 <strong>MDE</strong> 이상이면 실험군이 효과적이었고 실험을 통한 개선 목적을 달성했다고 판단할 수 있습니다.
+      </p>
+      <div class="info-grid">
+        <div class="info-box box-blue">
+          <div class="label">Absolute Performance</div>
+          <div class="value">Variant 지표값 − Control 지표값</div>
+          <div class="desc">
+            Amplitude Experiment UI에서 직접 확인 가능한 절대 차이값.<br>
+            • <strong>Unique Conversions</strong>: 전환율 차이 (pp)<br>
+            • <strong>Event Totals / Sum / Average</strong>: 노출 1건당 집계값 차이
+          </div>
+        </div>
+        <div class="info-box box-green">
+          <div class="label">MDE (Minimum Detectable Effect)</div>
+          <div class="value">최소 탐지 가능 효과</div>
+          <div class="desc">
+            실험 설계 시 Primary Metric에 선택적으로 입력.<br>
+            Amplitude Experiment UI에서 확인 가능하며, 실험 성공 여부를 판단하는 기준선이 됩니다.
+          </div>
+        </div>
+      </div>
+      <div style="height:16px"></div>
+      <h3 style="font-size:15px;font-weight:700;margin-bottom:10px">판단 기준</h3>
+      <div style="background:var(--gray-light);border-radius:10px;padding:16px 20px;font-family:monospace;font-size:13px;color:var(--gray-dark);margin-bottom:16px;line-height:2">
+        <div><strong>direction = increase일 때:</strong></div>
+        <div style="padding-left:16px">Absolute Performance ≥ MDE</div>
+        <div style="padding-left:16px;color:var(--green);font-weight:600;">→ Above Goal: 효과적, 개선 목적 달성</div>
+        <div style="margin-top:8px"><strong>direction = decrease일 때:</strong></div>
+        <div style="padding-left:16px">Absolute Performance ≥ MDE (충분히 감소됨)</div>
+        <div style="padding-left:16px;color:var(--green);font-weight:600;">→ Above Goal: 효과적, 개선 목적 달성</div>
+      </div>
+      <div class="info-grid">
+        <div class="info-box box-blue">
+          <div class="label">예시 (increase 방향)</div>
+          <div class="value">MDE = 0.5pp로 설정</div>
+          <div class="desc">
+            Control 전환율 10%, MDE 0.5pp →<br>
+            Absolute Performance = 11% − 10% = <strong>1pp</strong><br>
+            1pp ≥ 0.5pp → <span style="color:var(--green);font-weight:600;">Above Goal: 개선 목적 달성</span><br>
+            0.3pp &lt; 0.5pp → <span style="color:var(--red);font-weight:600;">Below Goal: 개선 목적 미달성</span>
+          </div>
+        </div>
+      </div>
+      <div style="height:14px"></div>
+      <div class="callout callout-yellow">
+        <span class="callout-icon">⚠️</span>
+        <span>A/B/n 다중 variant 실험에서 <strong>비(非) 대조군 variant 간 비교</strong>는 Amplitude Analytics에서 별도로 수행해야 합니다. Analysis View는 각 variant vs. Control만 제공합니다.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. 종합 판단 체크리스트 -->
+  <div class="card">
+    <div class="card-header">
+      <div class="icon" style="background:#f0fdf4;">🏁</div>
+      <h2>종합 판단 체크리스트</h2>
+    </div>
+    <div class="card-body">
+      <p style="font-size:14px;color:var(--gray-mid);margin-bottom:18px">
+        아래 체크리스트를 순서대로 확인하여 "실험군이 유의하고 효과적이었는지" 결론을 내리세요.
+      </p>
+      <div class="checklist">
+        <div class="check-item must">
+          <div class="ci-icon">🔢</div>
+          <div class="ci-text">
+            <h4>[필수] 최소 데이터 요건 충족 여부</h4>
+            <p>Binary: 노출 ≥ 100 AND 전환 ≥ 25 / Non-binary: 노출 ≥ 100 — 미충족 시 결과 무효</p>
+          </div>
+        </div>
+        <div class="check-item must">
+          <div class="ci-icon">✅</div>
+          <div class="ci-text">
+            <h4>[필수] 유의성(Significance) ≥ 95% 또는 Badge = "Significant"</h4>
+            <p>기본 신뢰 수준 95% 기준. 결과가 우연이 아님을 의미</p>
+          </div>
+        </div>
+        <div class="check-item must">
+          <div class="ci-icon">📏</div>
+          <div class="ci-text">
+            <h4>[필수] 신뢰구간(CI)이 0을 포함하지 않음</h4>
+            <p>전체가 양수(+) 또는 전체가 음수(−)여야 효과 방향이 확정됨</p>
+          </div>
+        </div>
+        <div class="check-item">
+          <div class="ci-icon">📊</div>
+          <div class="ci-text">
+            <h4>Absolute Performance 방향 확인 (Above / Below Control)</h4>
+            <p>Absolute Performance가 양수(+)이면 Above Control, 음수(−)이면 Below Control — 실험군 효과의 방향성 확인</p>
+          </div>
+        </div>
+        <div class="check-item">
+          <div class="ci-icon">🎯</div>
+          <div class="ci-text">
+            <h4>Primary Metric의 Absolute Performance ≥ MDE인가? (Above / Below Goal)</h4>
+            <p>Absolute Performance가 MDE 이상이면 Above Goal — 실험군이 효과적이었고 실험을 통한 개선 목적을 달성했다고 판단.<br>MDE 미설정 시 Above / Below Control로 방향성만 판단 가능</p>
+          </div>
+        </div>
+        <div class="check-item">
+          <div class="ci-icon">🔍</div>
+          <div class="ci-text">
+            <h4>Guard Rail 지표에 부정 영향 없음 확인</h4>
+            <p>주요 지표 개선과 동시에 핵심 guard rail 지표(retention, revenue 등)가 하락하지 않는지 확인</p>
+          </div>
+        </div>
+      </div>
+
+      <div style="height:20px"></div>
+      <h3 style="font-size:15px;font-weight:700;margin-bottom:12px">최종 결론 매트릭스</h3>
+      <table>
+        <thead>
+          <tr><th>유의성</th><th>Goal 달성 여부</th><th>결론</th><th>권장 조치</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="tag tag-green">유의함</span></td>
+            <td><span class="tag tag-green">Absolute Performance ≥ MDE</span></td>
+            <td><strong>유의하고 효과적 — 개선 목적 달성</strong></td>
+            <td>실험군 채택(롤아웃) 검토</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-green">유의함</span></td>
+            <td><span class="tag tag-yellow">Absolute Performance &lt; MDE</span></td>
+            <td><strong>유의하지만 개선 목적 미달성</strong></td>
+            <td>효과 크기 재검토, 실험 연장 고려</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-red">유의함</span></td>
+            <td><span class="tag tag-red">Absolute Performance &lt; 0 (역방향)</span></td>
+            <td><strong>유의하지만 역효과</strong></td>
+            <td>실험군 기각, 원인 분석</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-gray">유의하지 않음</span></td>
+            <td>—</td>
+            <td><strong>결론 불충분</strong></td>
+            <td>실험 연장 또는 재설계</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-yellow">Inconclusive</span></td>
+            <td>—</td>
+            <td><strong>결론 내리기 어려움</strong></td>
+            <td>샘플 확보 후 재평가</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 7. 추가 분석 기능 -->
+  <div class="card">
+    <div class="card-header">
+      <div class="icon" style="background:#fdf4ff;">🔎</div>
+      <h2>추가 분석 기능</h2>
+    </div>
+    <div class="card-body">
+      <div class="info-grid">
+        <div class="info-box box-blue">
+          <div class="label">시간 필터링</div>
+          <div class="value">특정 기간 분석</div>
+          <div class="desc">Analysis View에서 날짜 범위를 선택해 초기/후기 효과 비교 가능</div>
+        </div>
+        <div class="info-box box-yellow">
+          <div class="label">속성 필터링</div>
+          <div class="value">세그먼트별 분석</div>
+          <div class="desc">"Select property"로 유저 속성별 분석 — 특정 세그먼트에서 효과 편차 파악</div>
+        </div>
+        <div class="info-box box-green">
+          <div class="label">Open in Chart</div>
+          <div class="value">시각화 전환</div>
+          <div class="desc">Analysis 결과를 Amplitude Analytics 차트로 자동 변환하여 심층 탐색 가능</div>
+        </div>
+        <div class="info-box box-blue">
+          <div class="label">Winsorization</div>
+          <div class="value">이상치 처리 확인</div>
+          <div class="desc">활성화 시 값이 조정된 유저 수/비율 표시 — 극단값 영향 확인 가능</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. 출처 -->
+  <div class="card">
+    <div class="card-header">
+      <div class="icon" style="background:#f1f5f9;">🔗</div>
+      <h2>출처 (Sources)</h2>
+    </div>
+    <div class="card-body">
+      <div class="sources">
+        <a class="source-link" href="https://amplitude.com/docs/feature-experiment/workflow/experiment-learnings" target="_blank">
+          <span class="s-icon">📄</span>
+          <div>
+            <div class="s-title">Experiment Learnings — Amplitude Docs</div>
+            <div class="s-url">https://amplitude.com/docs/feature-experiment/workflow/experiment-learnings</div>
+          </div>
+        </a>
+        <a class="source-link" href="https://amplitude.com/docs/feature-experiment/analysis-view" target="_blank">
+          <span class="s-icon">📊</span>
+          <div>
+            <div class="s-title">Analysis View — Amplitude Docs</div>
+            <div class="s-url">https://amplitude.com/docs/feature-experiment/analysis-view</div>
+          </div>
+        </a>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  Amplitude Feature Experiment 공식 문서 기반 · 2026-04-15 작성
+</footer>
+
+</body>
+</html>
